@@ -1,0 +1,77 @@
+[project]
+name = "likeme"
+version = "1.1.0"
+description = "Claude Code plugin that learns your writing voice and drafts in it."
+requires-python = ">=3.11"
+# The hot path (scripts/capture.py) is stdlib-only by design: it runs on every
+# prompt, and import time -- not install time -- is the binding constraint.
+dependencies = []
+
+[dependency-groups]
+# quotequail is an analysis-group dependency, but it is in dev too so the
+# tests cover the real unwrapping path rather than only the regex fallback.
+dev = ["ruff>=0.16.4", "pytest>=8.3", "quotequail>=0.2"]
+# Cold path only. Imported by train/import, never by capture.py.
+analysis = [
+    "detect-secrets>=1.5",
+    "lingua-language-detector>=2.0",
+    "quotequail>=0.2",
+]
+
+# No [build-system] on purpose: this is a plugin, not a wheel. Keeping the
+# project non-packaged means `uv sync` installs dev deps without trying to
+# build anything.
+
+[tool.ruff]
+line-length = 100
+target-version = "py311"
+src = ["scripts", "tests"]
+extend-exclude = [".claude-plugin", "vendor"]
+
+[tool.ruff.lint]
+select = [
+    "E",    # pycodestyle
+    "W",
+    "F",    # pyflakes
+    "I",    # isort
+    "N",    # pep8-naming
+    "UP",   # pyupgrade
+    "B",    # bugbear
+    "SIM",  # simplify
+    "C4",   # comprehensions
+    "PTH",  # use pathlib
+    "RET",  # return consistency
+    "ARG",  # unused arguments
+    "TRY",  # tryceratops -- catches `except Exception: pass`
+    "EM",   # no string literals inline in raise
+    "S",    # bandit
+    "PERF", # perflint
+    "RUF",
+    "ANN",  # annotations
+]
+ignore = [
+    "ANN401",  # allow typing.Any where it is genuinely Any
+    "TRY003",  # long messages in raise; fights EM in practice, pick EM
+    "S101",    # assert
+    "E501",    # line length is the formatter's job
+    "COM812",  # conflicts with the formatter
+]
+unfixable = ["F401", "F841"]  # don't let --fix delete work-in-progress
+
+[tool.ruff.lint.per-file-ignores]
+"tests/**" = ["S101", "ANN", "ARG", "S311"]
+"scripts/capture.py" = ["S311"]  # random is for sampling, not crypto
+
+[tool.ruff.lint.isort]
+known-first-party = ["likeme"]
+
+[tool.ruff.format]
+quote-style = "double"
+indent-style = "space"
+skip-magic-trailing-comma = false
+line-ending = "lf"
+docstring-code-format = true
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["scripts"]

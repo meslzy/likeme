@@ -1,0 +1,14 @@
+.venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.ruff_cache/
+
+# Never commit a corpus. This should not be reachable from the repo anyway
+# (data lives in CLAUDE_PLUGIN_DATA), but belt and braces.
+data/
+*.db
+*.db-wal
+*.db-shm
+profile.md
+metrics.json

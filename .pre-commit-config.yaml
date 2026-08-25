@@ -1,0 +1,19 @@
+repos:
+  - repo: https://github.com/astral-sh/ruff-pre-commit
+    rev: v0.16.4 # keep in sync with [dependency-groups].dev
+    hooks:
+      - id: ruff-check # `ruff` is the legacy id
+        args: [--fix, --exit-non-zero-on-fix]
+      - id: ruff-format # must run after ruff-check --fix
+  - repo: https://github.com/pre-commit/pre-commit-hooks
+    rev: v5.0.0
+    hooks:
+      - id: check-json
+      - id: check-toml
+      - id: check-yaml
+      - id: end-of-file-fixer
+      - id: trailing-whitespace
+      - id: mixed-line-ending
+        args: [--fix=lf]
+      - id: check-added-large-files
+        args: [--maxkb=256]
